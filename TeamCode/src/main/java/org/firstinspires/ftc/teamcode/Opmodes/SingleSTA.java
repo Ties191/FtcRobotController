@@ -71,8 +71,6 @@ public class SingleSTA extends LinearOpMode {
             boolean down = gamepad1.dpad_up;
             boolean up = gamepad1.dpad_down;
 
-            boolean overtakereverse = gamepad1.y;
-
             double y = deadzone(-gamepad1.left_stick_y, -0.05, 0.05, 0);
             double x = deadzone(gamepad1.left_stick_x, -0.05, 0.05, 0);
             double rx = deadzone(gamepad1.right_stick_x, -0.05, 0.05, 0);
@@ -80,6 +78,7 @@ public class SingleSTA extends LinearOpMode {
             double intakecontrol = gamepad1.right_bumper ? 1.0 : 0.0;
             double intakecontrolreverse = gamepad1.left_bumper ? -1.0 : 0.0;
             double overtakecontrol = gamepad1.left_trigger;
+            boolean overtakereverse = gamepad1.y;
 
             double fLPwr = -y-x-rx;
             double fRPwr = y-x-rx;
@@ -113,19 +112,10 @@ public class SingleSTA extends LinearOpMode {
             intake.setPower(intakepower);
             overtake.setPower(overtakecontrol);
 
-            if(left && !lastleft) {
-                horiservopos += leftrightstep;
-            }
-            if(right && !lastright) {
-                horiservopos -= leftrightstep;
-            }
-
-            if(up && !lastup) {
-                vertiservopos += updownstep;
-            }
-            if(down && !lastdown) {
-                vertiservopos -= updownstep;
-            }
+            if(left && !lastleft) { horiservopos += leftrightstep; }
+            if(right && !lastright) { horiservopos -= leftrightstep; }
+            if(up && !lastup) { vertiservopos += updownstep; }
+            if(down && !lastdown) { vertiservopos -= updownstep; }
 
             lastleft = left;
             lastright = right;

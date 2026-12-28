@@ -29,6 +29,15 @@ public class MainSTA extends LinearOpMode {
         return input;
     }
 
+    private double runhoriaimbot(double horipos){
+        //aimbot code
+        return horipos;
+    }
+    private double runvertiaimbot(double vertipos){
+        //aimbot code
+        return vertipos;
+    }
+
     @Override
     public void runOpMode() throws InterruptedException {
         frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
@@ -66,18 +75,30 @@ public class MainSTA extends LinearOpMode {
         double countloop_servo = 0;
         double countloop = 0;
 
+        boolean prevslowmodeinput = false;
+        boolean slowmode = false;
+        double slowspeed = 0.4;
+
         waitForStart();
 
         while (opModeIsActive()) {
             countloop_servo += 1;
-            //Multidriverservo
+            //Multidriverservostuff
             double turret_x = deadzone(gamepad2.right_stick_x, -0.2, 0.2, 0);
             double turret_y = deadzone(-gamepad2.left_stick_y, -0.2, 0.2, 0);
-            //Singledriverservo
+            //Singledriverservostuff
             boolean left = gamepad1.dpad_left;
             boolean right = gamepad1.dpad_right;
             boolean down = gamepad1.dpad_up;
             boolean up = gamepad1.dpad_down;
+
+            boolean slowmodeinput = gamepad1.x;
+
+            if(slowmodeinput && !prevslowmodeinput){
+                slowmode = !slowmode;
+            }
+
+            prevslowmodeinput = slowmodeinput;
 
             //Drivetrain + in-, over, outtake (ex. outtake aim)
             double y = deadzone(-gamepad1.left_stick_y, -0.05, 0.05, 0);
@@ -96,22 +117,25 @@ public class MainSTA extends LinearOpMode {
 
             double max = Math.max(1,Math.max(fLPwr, Math.max(fRPwr, Math.max(rLPwr, rRPwr))));
 
-            fLPwr = fLPwr/max;
-            fRPwr = fRPwr/max;
-            rLPwr = rLPwr/max;
-            rRPwr = rRPwr/max;
+            if(slowmode) {
+                fLPwr = fLPwr/max/slowspeed;
+                fRPwr = fRPwr/max/slowspeed;
+                rLPwr = rLPwr/max/slowspeed;
+                rRPwr = rRPwr/max/slowspeed;
+            } else {
+                fLPwr = fLPwr/max;
+                fRPwr = fRPwr/max;
+                rLPwr = rLPwr/max;
+                rRPwr = rRPwr/max;
+            }
 
             double intakepower = 0;
-
-            if (intakecontrol == 0) {
-                intakepower = intakecontrolreverse / 2; // IntakeBack is 2x as slow to control which balls to let out more carefully
-            } else {
-                intakepower = intakecontrol;
-            }
+            if (intakecontrol == 0) {intakepower = intakecontrolreverse / 2;}
+            else {intakepower = intakecontrol;}
 
             if(overtakereverse){
-                overtakecontrol -= 1;
-            }
+                overtakecontrol -= 1;}
+
             //Motorsnelheden toewijzen
             frontLeft.setPower(fLPwr);
             frontRight.setPower(fRPwr);
@@ -121,41 +145,35 @@ public class MainSTA extends LinearOpMode {
             intake.setPower(intakepower);
             overtake.setPower(overtakecontrol);
 
-            if(left && !lastleft) {
-                horiservopos += leftrightstep;
+            //Als a ingedrukt dan mikt ie met de aimbot anders handmatig
+            if(gamepad1.a){
+                runhoriaimbot(horiservopos);
+                runvertiaimbot(vertiservopos);
+            } else {
+                if(left && !lastleft) { horiservopos += leftrightstep; }
+                if(right && !lastright) { horiservopos -= leftrightstep; }
+                if(up && !lastup) { vertiservopos += updownstep; }
+                if(down && !lastdown) { vertiservopos -= updownstep; }
+
+                lastleft = left;
+                lastright = right;
+                lastup = up;
+                lastdown = down;
+
+                if (countloop_servo > 500) {
+                    lastleft = false;
+                    lastright = false;
+                    lastup = false;
+                    lastdown = false;
+                    countloop_servo = 0;
+                }
+
+                horiservopos -= (turret_x*leftrightstepfactor);
+                vertiservopos += (turret_y*updownstepfactor);
             }
-            if(right && !lastright) {
-                horiservopos -= leftrightstep;
-            }
 
-            if(up && !lastup) {
-                vertiservopos += updownstep;
-            }
-            if(down && !lastdown) {
-                vertiservopos -= updownstep;
-            }
-
-            lastleft = left;
-            lastright = right;
-            lastup = up;
-            lastdown = down;
-
-            if(countloop_servo>500){
-                lastleft = false;
-                lastright = false;
-                lastup = false;
-                lastdown = false;
-                countloop_servo = 0;
-            }
-
-            horiservopos -= (turret_x*leftrightstepfactor);
-            vertiservopos += (turret_y*updownstepfactor);
-
-            horiservopos = clamp(horiservopos, 0, 1);
-            vertiservopos = clamp(vertiservopos, 0.33, 1);
-
-            leftrightservo.setPosition(horiservopos);
-            updownservo.setPosition(vertiservopos);
+            leftrightservo.setPosition(clamp(horiservopos, 0, 1));
+            updownservo.setPosition(clamp(vertiservopos, 0.33, 1));
 
             telemetry.addData("HoriServopos", horiservopos);
             telemetry.addData("Vertiservopos", vertiservopos);
