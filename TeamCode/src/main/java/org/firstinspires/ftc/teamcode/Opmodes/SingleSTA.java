@@ -22,7 +22,7 @@ public class SingleSTA extends LinearOpMode {
     private double clamp(double input, double Min, double Max) {
         return input = Math.max(Min, Math.min(Max, input));
     }
-    private double deadzone(double input, double Lower, double Upper, double center) {
+    private double deadzone(double input, double Lower, double Upper, double center){
         if(input>Lower && input<Upper){
             input = center;
         }
