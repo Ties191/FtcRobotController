@@ -106,6 +106,9 @@ public class SingleSTA extends LinearOpMode {
                 intakepower = intakecontrol;
             }
 
+            if(overtakereverse){
+                overtakecontrol -= 1;
+            }
             //Motorsnelheden toewijzen
             frontLeft.setPower(fLPwr);
             frontRight.setPower(fRPwr);
