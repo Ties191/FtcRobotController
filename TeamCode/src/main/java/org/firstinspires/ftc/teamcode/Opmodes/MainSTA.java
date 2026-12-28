@@ -66,6 +66,9 @@ public class MainSTA extends LinearOpMode {
         while (opModeIsActive()) {
             countloop_servo += 1;
 
+            double turret_x = gamepad2.right_stick_x;
+            double turret_y = -gamepad2.left_stick_y;
+
             boolean left = gamepad1.dpad_left;
             boolean right = gamepad1.dpad_right;
             boolean down = gamepad1.dpad_up;
