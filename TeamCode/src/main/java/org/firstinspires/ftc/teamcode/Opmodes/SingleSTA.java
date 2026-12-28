@@ -73,17 +73,13 @@ public class SingleSTA extends LinearOpMode {
 
             boolean overtakereverse = gamepad1.y;
 
-            double y = -gamepad1.left_stick_y;
-            double x = gamepad1.left_stick_x;
-            double rx = gamepad1.right_stick_x;
+            double y = deadzone(-gamepad1.left_stick_y, -0.05, 0.05, 0);
+            double x = deadzone(gamepad1.left_stick_x, -0.05, 0.05, 0);
+            double rx = deadzone(gamepad1.right_stick_x, -0.05, 0.05, 0);
             double launchpower = gamepad1.right_trigger;
             double intakecontrol = gamepad1.right_bumper ? 1.0 : 0.0;
             double intakecontrolreverse = gamepad1.left_bumper ? -1.0 : 0.0;
             double overtakecontrol = gamepad1.left_trigger;
-
-            x = deadzone(x, -0.05, 0.05, 0);
-            y = deadzone(y, -0.05, 0.05, 0);
-            rx = deadzone(rx, -0.05, 0.05, 0);
 
             double fLPwr = -y-x-rx;
             double fRPwr = y-x-rx;
@@ -144,11 +140,8 @@ public class SingleSTA extends LinearOpMode {
                 countloop_servo = 0;
             }
 
-            horiservopos = clamp(horiservopos, 0, 1);
-            vertiservopos = clamp(vertiservopos, 0.33, 1);
-
-            leftrightservo.setPosition(horiservopos);
-            updownservo.setPosition(vertiservopos);
+            leftrightservo.setPosition(clamp(horiservopos, 0, 1));
+            updownservo.setPosition(clamp(vertiservopos, 0.33, 1));
 
             telemetry.addData("HoriServopos", horiservopos);
             telemetry.addData("Vertiservopos", vertiservopos);

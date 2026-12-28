@@ -55,26 +55,25 @@ public class MultiSTA extends LinearOpMode {
 
         double launchspeed = 0.8;
 
+        double intakepower = 0.0;
+
+        double countloop = 0;
+
         waitForStart();
 
         while (opModeIsActive()) {
-            double turret_x = gamepad2.right_stick_x;
-            double turret_y = -gamepad2.left_stick_y;
+            countloop += 1;
 
-            turret_x = deadzone(turret_x, -0.2, 0.2, 0);
-            turret_y = deadzone(turret_y, -0.2, 0.2, 0);
+            double turret_x = deadzone(gamepad2.right_stick_x, -0.2, 0.2, 0);
+            double turret_y = deadzone(-gamepad2.left_stick_y, -0.2, 0.2, 0);
 
-            double y = -gamepad1.left_stick_y;
-            double x = gamepad1.left_stick_x;
-            double rx = gamepad1.right_stick_x;
+            double y = deadzone(-gamepad1.left_stick_y, -0.05, 0.05, 0);
+            double x = deadzone(gamepad1.left_stick_x, -0.05, 0.05, 0);
+            double rx = deadzone(gamepad1.right_stick_x, -0.05, 0.05, 0);
             double launchpower = gamepad1.right_trigger;
             double intakecontrol = gamepad1.right_bumper ? 1.0 : 0.0;
             double intakecontrolreverse = gamepad1.left_bumper ? -1.0 : 0.0;
             double overtakecontrol = gamepad1.left_trigger;
-
-            x = deadzone(x, -0.05, 0.05, 0);
-            y = deadzone(y, -0.05, 0.05, 0);
-            rx = deadzone(rx, -0.05, 0.05, 0);
 
             double fLPwr = -y-x-rx;
             double fRPwr = y-x-rx;
@@ -87,8 +86,6 @@ public class MultiSTA extends LinearOpMode {
             fRPwr = fRPwr/max;
             rLPwr = rLPwr/max;
             rRPwr = rRPwr/max;
-
-            double intakepower = 0;
 
             if (intakecontrol == 0) {
                 intakepower = intakecontrolreverse / 2; // IntakeBack is 2x as slow to control which balls to let out more carefully
@@ -108,19 +105,22 @@ public class MultiSTA extends LinearOpMode {
             horiservopos -= (turret_x*leftrightstepfactor);
             vertiservopos += (turret_y*updownstepfactor);
 
-            horiservopos = clamp(horiservopos, 0.35, 0.95);
-            vertiservopos = clamp(vertiservopos, 0.30, 0.50);
-
-            leftrightservo.setPosition(horiservopos);
-            updownservo.setPosition(vertiservopos);
+            leftrightservo.setPosition(clamp(horiservopos, 0, 1));
+            updownservo.setPosition(clamp(vertiservopos, 0.33, 1));
 
             telemetry.addData("HoriServopos", horiservopos);
             telemetry.addData("Vertiservopos", vertiservopos);
 
+            telemetry.addData("HoriServopos", horiservopos);
+            telemetry.addData("Vertiservopos", vertiservopos);
             telemetry.addData("fLPwr", fLPwr);
             telemetry.addData("fRPwr", fRPwr);
             telemetry.addData("rLPwr", rLPwr);
             telemetry.addData("rRPwr", rRPwr);
+            telemetry.addData("launchspeed", launchpower*launchspeed);
+            telemetry.addData("horiservopos", horiservopos);
+            telemetry.addData("vertriservopos", vertiservopos);
+            telemetry.addData("loopcount", countloop);
             telemetry.update();
         }
     }

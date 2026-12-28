@@ -48,14 +48,19 @@ public class MainSTA extends LinearOpMode {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launchmotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        //Multidriverservostuff
         double horiservopos = 0.68;
         double vertiservopos = 0.0;
+        double leftrightstepfactor = 0.001;
+        double updownstepfactor = 0.001;
+        //Singledriverservostuff
         boolean lastleft = false;
         boolean lastright = false;
         boolean lastup = false;
         boolean lastdown = false;
         double leftrightstep = 0.02;
         double updownstep = 0.01;
+
         double launchspeed = 0.8;
 
         double countloop_servo = 0;
@@ -65,28 +70,24 @@ public class MainSTA extends LinearOpMode {
 
         while (opModeIsActive()) {
             countloop_servo += 1;
-
-            double turret_x = gamepad2.right_stick_x;
-            double turret_y = -gamepad2.left_stick_y;
-
+            //Multidriverservo
+            double turret_x = deadzone(gamepad2.right_stick_x, -0.2, 0.2, 0);
+            double turret_y = deadzone(-gamepad2.left_stick_y, -0.2, 0.2, 0);
+            //Singledriverservo
             boolean left = gamepad1.dpad_left;
             boolean right = gamepad1.dpad_right;
             boolean down = gamepad1.dpad_up;
             boolean up = gamepad1.dpad_down;
 
-            boolean overtakereverse = gamepad1.y;
-
-            double y = -gamepad1.left_stick_y;
-            double x = gamepad1.left_stick_x;
-            double rx = gamepad1.right_stick_x;
+            //Drivetrain + in-, over, outtake (ex. outtake aim)
+            double y = deadzone(-gamepad1.left_stick_y, -0.05, 0.05, 0);
+            double x = deadzone(gamepad1.left_stick_x, -0.05, 0.05, 0);
+            double rx = deadzone(gamepad1.right_stick_x, -0.05, 0.05, 0);
             double launchpower = gamepad1.right_trigger;
             double intakecontrol = gamepad1.right_bumper ? 1.0 : 0.0;
             double intakecontrolreverse = gamepad1.left_bumper ? -1.0 : 0.0;
             double overtakecontrol = gamepad1.left_trigger;
-
-            x = deadzone(x, -0.05, 0.05, 0);
-            y = deadzone(y, -0.05, 0.05, 0);
-            rx = deadzone(rx, -0.05, 0.05, 0);
+            boolean overtakereverse = gamepad1.y;
 
             double fLPwr = -y-x-rx;
             double fRPwr = y-x-rx;
@@ -146,6 +147,9 @@ public class MainSTA extends LinearOpMode {
                 lastdown = false;
                 countloop_servo = 0;
             }
+
+            horiservopos -= (turret_x*leftrightstepfactor);
+            vertiservopos += (turret_y*updownstepfactor);
 
             horiservopos = clamp(horiservopos, 0, 1);
             vertiservopos = clamp(vertiservopos, 0.33, 1);
