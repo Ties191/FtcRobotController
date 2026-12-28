@@ -67,7 +67,7 @@ public class MultiSTA extends LinearOpMode {
             double y = -gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x;
             double rx = gamepad1.right_stick_x;
-            double rb2 = gamepad1.right_trigger;
+            double launchpower = gamepad1.right_trigger;
             double intakecontrol = gamepad1.right_bumper ? 1.0 : 0.0;
             double intakecontrolreverse = gamepad1.left_bumper ? -1.0 : 0.0;
             double overtakecontrol = gamepad1.left_trigger;
@@ -88,7 +88,6 @@ public class MultiSTA extends LinearOpMode {
             rLPwr = rLPwr/max;
             rRPwr = rRPwr/max;
 
-            double launchpower = rb2;
             double intakepower = 0;
 
             if (intakecontrol == 0) {
